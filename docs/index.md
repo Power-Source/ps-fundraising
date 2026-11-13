@@ -40,6 +40,8 @@ Alle wichtigen Funktionen zum einfachen Verwalten einer Spendenaktion auf Deiner
 ![fundraising-shortcode-735x470](assets/images/fundraising-shortcode-735x470-583x373.jpeg) 
 
 Füge mit dem Shortcode-Generator schnell Fundraising-Funktionen in jeden Beitrag ein.
+Der Generator verwendet einen nativen HTML-Dialog statt Thickbox oder jQuery UI.
+Du kannst ihn über „Schließen“ oder die Escape-Taste schließen.
 
 ### In Dein Theme integrieren
 

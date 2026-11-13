@@ -1,144 +1,113 @@
-function wdf_inject_shortcode () {
-	
-	var iFrame = jQuery('#TB_iframeContent').contents();
-	var cont = iFrame.find('.wdf_media_cont.is-active:first');
-	var type = cont.attr('id');
-	var form = cont.serializeArray();
+function wdf_inject_shortcode() {
+	var dialog = document.getElementById('wdf-shortcode-dialog');
+	var iframe = dialog.querySelector('iframe');
+	var form = iframe.contentDocument.querySelector('.wdf_media_cont.is-active');
+	var type = form.getAttribute('id').replace('media_', '');
+	var shortcodes = {
+		fundraising: 'fundraiser_panel',
+		pledges: 'pledges_panel',
+		donate_button: 'donate_button',
+		progress_bar: 'progress_bar'
+	};
+	var shortcode = '[' + shortcodes[type];
 
-	switch(type) {
-		case 'media_fundraising' :
-			var funder_select = iFrame.find('#wdf_funder_select');
-			
-			var shortcode = '[fundraiser_panel';
-		
-			jQuery.each(form, function(i,e) { 
-				if((e.name == 'show_backers' || e.name == 'show_raised') && e.value == '')
-					return;
-				shortcode = shortcode + ' '+e.name+'="'+e.value+'"';
-			});
-			
-			shortcode = shortcode + ']';
-			if(jQuery('#wp-content-wrap').hasClass('tmce-active')) {
-				window.parent.tinyMCE.execCommand("mceInsertContent", true, shortcode);
-				window.parent.tb_remove();
-			} else {
-				window.parent.edInsertContent('',shortcode);
-				window.parent.tb_remove();
-			}
-		break;
+	new FormData(form).forEach(function(value, name) {
+		if (type === 'fundraising' && (name === 'show_backers' || name === 'show_raised') && value === '') {
+			return;
+		}
+		if (type === 'donate_button' && value === '') {
+			return;
+		}
+		if (type === 'progress_bar' && parseInt(value, 10) === 0) {
+			return;
+		}
+		shortcode += ' ' + name + '="' + value + '"';
+	});
 
-		case 'media_pledges' :
-			var funder_select = iFrame.find('#wdf_funder_select');
-			
-			var shortcode = '[pledges_panel';
-		
-			jQuery.each(form, function(i,e) { 
-				shortcode = shortcode + ' '+e.name+'="'+e.value+'"';
-			});
-			
-			shortcode = shortcode + ']';
-			if(jQuery('#wp-content-wrap').hasClass('tmce-active')) {
-				window.parent.tinyMCE.execCommand("mceInsertContent", true, shortcode);
-				window.parent.tb_remove();
-			} else {
-				window.parent.edInsertContent('',shortcode);
-				window.parent.tb_remove();
-			}
-		break;
-		
-		case 'media_donate_button' :
-			var shortcode = '[donate_button';
-			jQuery.each(form, function(i,e) {
-				if(e.value != '')
-					shortcode = shortcode + ' '+e.name+'="'+e.value+'"';
-			});
-			shortcode = shortcode + ']';
-			if(jQuery('#wp-content-wrap').hasClass('tmce-active')) {
-				window.parent.tinyMCE.execCommand("mceInsertContent", true, shortcode);
-				window.parent.tb_remove();
-			} else {
-				window.parent.edInsertContent('',shortcode);
-				window.parent.tb_remove();
-			}
-		break;
-		
-		case 'media_progress_bar' :
-			var shortcode = '[progress_bar';
-			jQuery.each(form, function(i,e) {
-				if(parseInt(e.value) !== 0)
-					shortcode = shortcode + ' '+e.name+'="'+e.value+'"';
-			});
-			shortcode = shortcode + ']';
-			if(jQuery('#wp-content-wrap').hasClass('tmce-active')) {
-				window.parent.tinyMCE.execCommand("mceInsertContent", true, shortcode);
-				window.parent.tb_remove();
-			} else {
-				window.parent.edInsertContent('',shortcode);
-				window.parent.tb_remove();
-			}
-		break;		
-		
+	var editor = window.tinymce && window.tinymce.get(window.wpActiveEditor || 'content');
+	if (editor && !editor.isHidden()) {
+		editor.execCommand('mceInsertContent', false, shortcode + ']');
+	} else if (window.QTags) {
+		window.QTags.insertContent(shortcode + ']');
+	} else {
+		window.alert(wdfMedia.insertError);
+		return;
 	}
+	dialog.close();
 }
 
-function wdf_show_shortcode_loading() {
-	var loading = jQuery('#wdf_shortcode_loading');
+function wdf_input_switch(element) {
+	var form = element.form;
+	form.querySelectorAll('.wdf_button_type').forEach(function(row) {
+		row.style.display = row.getAttribute('rel') === element.value ? 'table-row' : 'none';
+	});
+}
 
-	if (!loading.length) {
-		loading = jQuery('<div id="wdf_shortcode_loading" role="status">Lade Shortcode-Optionen ...</div>');
-		loading.css({
-			'background': '#fff',
-			'border-radius': '3px',
-			'box-shadow': '0 1px 5px rgba(0, 0, 0, .35)',
-			'font-size': '14px',
-			'left': '50%',
-			'padding': '14px 20px',
-			'position': 'fixed',
-			'top': '50%',
-			'transform': 'translate(-50%, -50%)',
-			'z-index': 100100
+document.addEventListener('DOMContentLoaded', function() {
+	var trigger = document.getElementById('add_wdf');
+	if (!trigger) {
+		return;
+	}
+
+	trigger.addEventListener('click', function() {
+		var dialog = document.createElement('dialog');
+		dialog.id = 'wdf-shortcode-dialog';
+		dialog.setAttribute('aria-labelledby', 'wdf-shortcode-title');
+
+		var header = document.createElement('div');
+		header.className = 'wdf-shortcode-header';
+		var title = document.createElement('h2');
+		title.id = 'wdf-shortcode-title';
+		title.textContent = trigger.title;
+		var close = document.createElement('button');
+		close.type = 'button';
+		close.className = 'button';
+		close.textContent = wdfMedia.close;
+		close.addEventListener('click', function() {
+			dialog.close();
 		});
-		jQuery('body').append(loading);
-	}
+		header.append(title, close);
 
-	var attempts = 0;
-	function watchIframe() {
-		var iframe = jQuery('#TB_iframeContent');
+		var status = document.createElement('p');
+		status.setAttribute('role', 'status');
+		status.textContent = wdfMedia.loading;
+		var iframe = document.createElement('iframe');
+		iframe.title = trigger.title;
+		iframe.hidden = true;
+		dialog.append(header, status, iframe);
+		document.body.appendChild(dialog);
 
-		if (iframe.length) {
-			iframe.one('load', function() {
-				loading.remove();
+		function showError() {
+			status.hidden = false;
+			status.setAttribute('role', 'alert');
+			status.textContent = wdfMedia.loadError;
+			iframe.hidden = true;
+		}
+
+		var timeout = window.setTimeout(showError, 30000);
+		iframe.addEventListener('error', showError);
+		iframe.addEventListener('load', function() {
+			window.clearTimeout(timeout);
+			if (!iframe.contentDocument || !iframe.contentDocument.querySelector('.wdf_media_cont.is-active')) {
+				showError();
+				return;
+			}
+			status.hidden = true;
+			iframe.hidden = false;
+			iframe.contentDocument.addEventListener('keydown', function(event) {
+				if (event.key === 'Escape') {
+					event.preventDefault();
+					dialog.close();
+				}
 			});
-		} else if (attempts < 10) {
-			attempts++;
-			window.setTimeout(watchIframe, 50);
-		}
-	}
-
-	window.setTimeout(watchIframe, 0);
-}
-
-jQuery(function($) {
-	$(document).on('click', '#add_wdf', wdf_show_shortcode_loading);
+			iframe.focus();
+		});
+		dialog.addEventListener('close', function() {
+			window.clearTimeout(timeout);
+			dialog.remove();
+			trigger.focus();
+		});
+		dialog.showModal();
+		iframe.src = trigger.dataset.url;
+	});
 });
-
-function wdf_input_switch(elm) {
-	elm = jQuery(elm);
-	var iFrame = jQuery('#TB_iframeContent').contents();
-	var rel = elm.attr('rel');
-	var val = elm.val();
-	
-	/*$('select.wdf_toggle').on('change', function(e) {
-		var rel = $(this).attr('rel');
-		var val = $(this).val();
-		//alert(rel + val);
-		
-		if(rel == 'wdf_panel_single' && val == '1') {
-			var elm = $('*[rel="'+rel+'"]').not(this);
-			elm.show();
-		} else {
-			var elm = $('*[rel="'+rel+'"]').not(this);
-			elm.hide();
-		}
-	});*/
-}

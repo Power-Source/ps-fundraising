@@ -835,7 +835,6 @@ class WDF {
 	function front_scripts($id = NULL, $add_style = false) {
 		wp_enqueue_script('jquery');
 		wp_enqueue_script('wdf-base');
-		wp_enqueue_script('thickbox');
 		wp_enqueue_style('wdf-progress');
 
 		add_action('wp_head', array(&$this,'inject_custom_css'));
@@ -1504,7 +1503,8 @@ class WDF {
 		//Register Styles and Scripts For The Admin Area
 		wp_register_script( 'wdf-post', WDF_PLUGIN_URL . '/js/wdf-post.js', array('jquery'), $this->version, false );
 		wp_register_script( 'wdf-edit', WDF_PLUGIN_URL . '/js/wdf-edit.js', array('jquery'), $this->version, false );
-		wp_register_script( 'wdf-media', WDF_PLUGIN_URL . '/js/wdf-media.js', array('jquery'), filemtime(WDF_PLUGIN_BASE_DIR . '/js/wdf-media.js'), true );
+		wp_register_script( 'wdf-media', WDF_PLUGIN_URL . '/js/wdf-media.js', array(), filemtime(WDF_PLUGIN_BASE_DIR . '/js/wdf-media.js'), true );
+		wp_register_style( 'wdf-media', WDF_PLUGIN_URL . '/css/wdf-media.css', array(), filemtime(WDF_PLUGIN_BASE_DIR . '/css/wdf-media.css') );
 		wp_register_script( 'wdf-widget', WDF_PLUGIN_URL . '/js/wdf-widget.js', array('jquery'), $this->version, true );
 
 
@@ -1532,10 +1532,14 @@ class WDF {
 		} elseif( $typenow != 'funder' && $typenow != 'donation') {
 			if($hook == 'post.php' || $hook == 'post-new.php') {
 				//Media Button Includes For Other Post Types
-				add_thickbox();
-				wp_enqueue_style('colorpicker');
-				wp_enqueue_style('wdf-base');
+				wp_enqueue_style('wdf-media');
 				wp_enqueue_script('wdf-media');
+				wp_localize_script('wdf-media', 'wdfMedia', array(
+					'close' => __('Schließen', 'wdf'),
+					'loading' => __('Lade Shortcode-Optionen ...', 'wdf'),
+					'loadError' => __('Die Shortcode-Optionen konnten nicht geladen werden. Bitte schließe den Dialog und versuche es erneut.', 'wdf'),
+					'insertError' => __('Der Shortcode konnte nicht eingefügt werden. Bitte prüfe, ob der Beitragseditor verfügbar ist.', 'wdf'),
+				));
 			}
 		}
 		if( $pagenow == 'widgets.php') {
@@ -1762,7 +1766,7 @@ class WDF {
 			($context == 'content') &&
 			($pagenow != 'index.php')
 		) {
-			echo '<a title="'.__('Füge Fundraising-Shortcodes ein','wdf').'" class="thickbox button add_media" id="add_wdf" href="'.admin_url('media-upload.php?post_id='.$post->ID).'&tab=donate_button&TB_iframe=1&wdf=1" onclick="if (window.wdf_show_shortcode_loading) { window.wdf_show_shortcode_loading(); }"><img onclick="return false;" alt="'.__('Füge Fundraising-Shortcodes ein','wdf').'" src="'.WDF_PLUGIN_URL.'/img/sm_ico.png"></a>';
+			echo '<button type="button" title="'.esc_attr__('Füge Fundraising-Shortcodes ein','wdf').'" class="button add_media" id="add_wdf" aria-haspopup="dialog" data-url="'.esc_url(admin_url('media-upload.php?post_id='.(int)$post->ID).'&tab=donate_button&wdf=1').'"><img alt="'.esc_attr__('Füge Fundraising-Shortcodes ein','wdf').'" src="'.esc_url(WDF_PLUGIN_URL.'/img/sm_ico.png').'"></button>';
 		}
 	}
 	function media_progress_bar_iframe($include_header = true) {
