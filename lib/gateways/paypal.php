@@ -232,21 +232,21 @@ if(!class_exists('WDF_Gateway_PayPal')) {
 
 				if(is_array($response) && isset($response['responseEnvelope_ack'])) {
 					switch($response['responseEnvelope_ack']) {
-						case 'Success' ;
+						case 'Success':
 							$proceed = true;
 							break;
-						case 'Failure' ;
+						case 'Failure':
 							$proceed = false;
 							$status_code = ( isset($response['error(0)_errorId']) ? $response['error(0)_errorId'] : '' );
 							$error_msg = ( isset($response['error(0)_message']) ? $response['error(0)_message'] : '' );
 							break;
-						case 'Warning' ;
+						case 'Warning':
 							$proceed = true;
 							break;
-						case 'SuccessWithWarning' ;
+						case 'SuccessWithWarning':
 							$proceed = true;
 							break;
-						case 'FailureWithWarning' ;
+						case 'FailureWithWarning':
 							$proceed = false;
 							$status_code = ( isset($response['error(0)_errorId']) ? $response['error(0)_errorId'] : '' );
 							$error_msg = ( isset($response['error(0)_message']) ? $response['error(0)_message'] : '' );

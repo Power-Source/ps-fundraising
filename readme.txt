@@ -205,6 +205,12 @@ Erstelle eine CSS-Datei und speichere sie im `/styles/` Ordner oder in `wp-conte
 
 == Changelog ==
 
+= 1.0.3 =
+* PHP-Deprecation im PayPal-Gateway durch korrigierte Trennzeichen der case-Anweisungen behoben.
+* Shortcode-Generator auf einen nativen HTML-Dialog umgestellt; Thickbox-Abhängigkeiten im Editor und Frontend entfernt.
+* Dialog mit Escape-Taste, Fokus-Rückgabe und Fehlermeldungen beim Laden und Einfügen ergänzt.
+* Regressionstests für alle vier Shortcode-Typen im visuellen und im Texteditor ergänzt.
+
 = 1.0.2 =
 * Der Shortcode-Button im klassischen Editor öffnet den Dialog wieder als Popup, statt zur Einfüge-Seite weiterzuleiten.
 * Optionale PS Community-Integration ergänzt: Profil-Tabs für Kampagnen und eigene Unterstützungen sowie freiwillige Aktivitäten für eingeloggte Unterstützer.
