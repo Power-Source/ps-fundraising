@@ -3,7 +3,7 @@
 Plugin Name: PS Fundraising
 Plugin URI: https://psource.eimen.net/psource/ps-fundraising/
 Description: Erstelle eine Spendenseite für jeden Zweck oder jedes Projekt.
-Version: 1.0.2
+Version: 1.0.3
 Text Domain: wdf
 Author: PSOURCE
 Domain Path: /languages
@@ -129,7 +129,7 @@ class WDF {
 	public $wdf_msg = false;
 
 	function _vars() {
-		$this->version = '1.0.2';
+		$this->version = '1.0.3';
 		$this->defaults = array(
 			'currency' => 'EUR',
 			'dir_slug' => 'spendenaktionen',

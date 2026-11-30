@@ -195,6 +195,34 @@ td.wdf_goal_end_date input {
 .wp-list-table #funder_type {
 	width: 150px;
 }
+@media screen and (max-width: 782px) {
+	.post-type-donation .wp-list-table {
+		table-layout: auto;
+	}
+	.post-type-donation .wp-list-table .column-pledge_recurring,
+	.post-type-donation .wp-list-table .column-pledge_funder,
+	.post-type-donation .wp-list-table .column-pledge_from,
+	.post-type-donation .wp-list-table .column-pledge_method {
+		display: none;
+	}
+	.post-type-donation .wp-list-table .column-pledge_amount {
+		width: 75px;
+	}
+	.post-type-donation .wp-list-table .column-pledge_status {
+		width: 85px;
+	}
+	.post-type-donation .wp-list-table .column-title {
+		width: auto;
+	}
+}
+@media screen and (max-width: 480px) {
+	.post-type-donation .wp-list-table .column-pledge_status {
+		display: none;
+	}
+	.post-type-donation .wp-list-table .column-pledge_amount {
+		width: 85px;
+	}
+}
 .wdf_widget_highlite .widget-title,
 .wdf_widget_highlite .widget-title h4,
 .wdf_widget_highlite.widget {

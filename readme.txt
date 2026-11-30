@@ -5,7 +5,7 @@ Requires at least: 4.9
 Requires CP: 2.7
 Requires PHP: 8.0
 Tested up to: 7.2.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -206,6 +206,7 @@ Erstelle eine CSS-Datei und speichere sie im `/styles/` Ordner oder in `wp-conte
 == Changelog ==
 
 = 1.0.3 =
+* Mobile Spendenliste verbessert: nicht benötigte Spalten werden auf schmalen Bildschirmen ausgeblendet und die Tabelle bleibt lesbar.
 * PHP-Deprecation im PayPal-Gateway durch korrigierte Trennzeichen der case-Anweisungen behoben.
 * Shortcode-Generator auf einen nativen HTML-Dialog umgestellt; Thickbox-Abhängigkeiten im Editor und Frontend entfernt.
 * Dialog mit Escape-Taste, Fokus-Rückgabe und Fehlermeldungen beim Laden und Einfügen ergänzt.
