@@ -2,10 +2,10 @@
 
 **Deutsch** | [English](README.en.md)
 
-[![Version](https://img.shields.io/badge/Version-1.0.3-2271b1?style=flat-square)](readme.txt)
+[![Version](https://img.shields.io/badge/Version-1.0.4-2271b1?style=flat-square)](readme.txt)
 ![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4?style=flat-square&logo=php&logoColor=white)
 ![WordPress](https://img.shields.io/badge/WordPress-bis%207.2.4-21759b?style=flat-square&logo=wordpress&logoColor=white)
-![ClassicPress](https://img.shields.io/badge/ClassicPress-2.7.4-03768e?style=flat-square)
+![ClassicPress](https://img.shields.io/badge/ClassicPress-2.8.0-03768e?style=flat-square)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--2.0--or--later-2ea44f?style=flat-square)](https://www.gnu.org/licenses/gpl-2.0.html)
 
 ### Deine Spendenaktion. Deine Website. Deine Community.
@@ -64,7 +64,27 @@ Alle Kampagnen verwenden dasselbe moderne, responsive Layout. Unter **Fundraisin
 
 Die bisherigen Farbstile werden nicht mehr als separate Kampagnen-Layouts angeboten. Das globale CSS-Feld bleibt für eigene Anpassungen verfügbar.
 
+## Mit Upfront platzieren
+
+Mit aktivem Upfront findest Du **Spendenaktion** im Tab **Plugins**. Ziehe das
+Element ins Layout und wähle eine veröffentlichte, nicht passwortgeschützte
+Kampagne. Titel, Beschreibung, Unterstützerzahl und Spendenbetrag lassen sich
+in der Editorleiste ein- und ausblenden; die Kennzahlen können auch die globale
+Plugin-Einstellung übernehmen. Die Vorschau enthält keine Zahlungsfunktionen.
+Unter **Darstellung** wählst Du **Standard**, **Hell**, **Dunkel** oder ein
+eigenes Preset. Farben, Schrift, Rahmen, Ecken und eigenes CSS bearbeitest Du
+innerhalb dieses Presets. Titel, Beschreibung, Kennzahlen und Button lassen
+sich dabei gezielt gestalten. Inhalte und Zahlungsabwicklung bleiben in
+PS Fundraising.
+Vorhandene Shortcodes werden nicht automatisch ersetzt.
+
 ## Einbindung mit Shortcodes
+
+Im klassischen Editor öffnet der Fundraising-Button einen Dialog ohne iFrame.
+Unter WordPress mit Block-Editor stehen zusätzlich vier Fundraising-Blöcke
+für Beiträge, Seiten und Block-Widgetbereiche zur Verfügung. ClassicPress lädt
+keine Gutenberg-Blöcke oder deren Editor-Skripte. Bestehende Shortcodes und
+klassische Widgets bleiben nutzbar.
 
 Zeige eine Kampagne mit ihrer ID an:
 

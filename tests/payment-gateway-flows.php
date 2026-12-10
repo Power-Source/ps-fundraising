@@ -153,6 +153,9 @@ namespace {
     require_once dirname(__DIR__) . '/lib/template-functions.php';
 
     assert_same('wdf-modern', wdf_normalize_style('wdf-note'), 'Legacy fundraiser styles use the modern layout');
+    assert_same('wdf-modern', wdf_normalize_style('wdf_default'), 'Legacy donation widget styles use the modern layout');
+    assert_same('wdf-modern', wdf_normalize_style('wdf_dark'), 'Legacy underscore styles use the modern layout');
+    assert_same('wdf-custom', wdf_normalize_style('custom'), 'Custom donation CSS keeps its dedicated style class');
     assert_same('wdf-modern', wdf_normalize_style('wdf-modern'), 'Modern fundraiser style remains selected');
     assert_same(true, wdf_show_stat('show_backers', array(), array()), 'Stats are shown by default');
     assert_same(false, wdf_show_stat('show_backers', array(), array('show_backers' => 'no')), 'Global setting hides backers');

@@ -14,31 +14,36 @@ class WDF_Recent_Fundraisers extends WP_Widget {
 		// Instantiate the parent object
 		$settings = get_option('wdf_settings');
 		parent::__construct( false, sprintf(__('Neueste %s','wdf'),esc_attr($settings['funder_labels']['plural_name'])), array(
-			'description' =>  sprintf(__('Die neuesten %s auf Deiner Webseite','wdf'),esc_attr($settings['funder_labels']['plural_name']))
+			'description' => __('Zeigt die zuletzt veröffentlichten Spendenaktionen in einer Liste.','wdf')
 		) );
 	}
 
 	function widget( $args, $instance ) {
 		// Standardwerte setzen
 		$defaults = array(
-			'title' => __('Aktuelle Spendenaktionen','wdf'),
+			'title' => __('Neueste Spendenaktionen','wdf'),
 			'numberposts' => 5
 		);
 		$instance = wp_parse_args( $instance, $defaults );
+		$instance['numberposts'] = absint($instance['numberposts']);
+		if ( 0 === $instance['numberposts'] ) {
+			$instance['numberposts'] = 5;
+		}
 
 		$content = $args['before_widget'];
-		$content .= $args['before_title'] . esc_attr(apply_filters('widget_title', $instance['title'])) . $args['after_title'];
+		if(!empty($instance['title']))
+			$content .= $args['before_title'] . esc_attr(apply_filters('widget_title', $instance['title'])) . $args['after_title'];
 		$query = array(
 			'numberposts' => $instance['numberposts'],
 			'post_type' => 'funder',
 			'post_status' => 'publish'
 		);
 		$query = get_posts($query);
-		$content .= '<ul class="wdf_recent_fundraisers">';
+		$content .= '<div class="wdf-widget wdf-widget--fundraisers"><ul class="wdf_recent_fundraisers wdf-widget__list">';
 		foreach($query as $funder) {
-			$content .= '<li><a href="'.get_post_permalink($funder->ID).'">'.$funder->post_title.'</a></li>';
+			$content .= '<li><a href="'.esc_url(get_post_permalink($funder->ID)).'">'.esc_html($funder->post_title).'</a></li>';
 		}
-		$content .= '</ul>';
+		$content .= '</ul></div>';
 		$content .= $args['after_widget'];
 		echo $content;
 	}
@@ -48,19 +53,32 @@ class WDF_Recent_Fundraisers extends WP_Widget {
 		$instance = $old_instance;
 		$instance['title'] = esc_attr($new_instance['title']);
 		$instance['numberposts'] = absint($new_instance['numberposts']);
+		if ( 0 === $instance['numberposts'] ) {
+			$instance['numberposts'] = 5;
+		}
 		
 		return $instance;
 	}
 
-	function form( $instance ) {		
+	function form( $instance ) {
+		$instance = wp_parse_args((array)$instance, array(
+			'title' => __('Neueste Spendenaktionen','wdf'),
+			'numberposts' => 5,
+		));
+		$instance['numberposts'] = absint($instance['numberposts']);
+		if ( 0 === $instance['numberposts'] ) {
+			$instance['numberposts'] = 5;
+		}
 		?>
 		<p>
-			<label for="<?php echo $this->get_field_id( 'title' ); ?>">Titel</label>
-			<input type="text" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name('title'); ?>" class="widefat" value="<?php echo (isset($instance['title']) ? $instance['title'] : __('Aktuelle Spendenaktionen','wdf')); ?>" />
+			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e('Überschrift (optional)','wdf'); ?></label>
+			<input type="text" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name('title'); ?>" class="widefat" value="<?php echo esc_attr($instance['title']); ?>" />
+			<span class="description"><?php _e('Leer lassen, um keine Überschrift auszugeben.','wdf'); ?></span>
 		</p>
 		<p>
-		<label for="<?php echo $this->get_field_id( 'numberposts' ); ?>">Anzahl der anzuzeigenden Spendenaktionen:</label>
-			<input id="<?php echo $this->get_field_id( 'numberposts' ); ?>" type="text" size="3" name="<?php echo $this->get_field_name('numberposts'); ?>" value="<?php echo (isset($instance['numberposts']) ? $instance['numberposts'] : ''); ?>" />
+		<label for="<?php echo $this->get_field_id( 'numberposts' ); ?>"><?php _e('Anzahl der Spendenaktionen','wdf'); ?></label>
+			<input id="<?php echo $this->get_field_id( 'numberposts' ); ?>" type="number" min="1" class="small-text" name="<?php echo $this->get_field_name('numberposts'); ?>" value="<?php echo esc_attr($instance['numberposts']); ?>" />
+			<span class="description"><?php _e('Wie viele zuletzt veröffentlichte Spendenaktionen sollen erscheinen? Standard: 5.','wdf'); ?></span>
 		</p>
 		<?php
 	}

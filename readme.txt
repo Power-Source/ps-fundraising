@@ -5,7 +5,7 @@ Requires at least: 4.9
 Requires CP: 2.7
 Requires PHP: 8.0
 Tested up to: 7.2.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,13 @@ Das professionelle Fundraising- und Crowdfunding-Plugin für WordPress. Erstelle
 PS Fundraising ist das ultimative WordPress-Plugin zur Verwaltung von Spendenaktionen, Crowdfunding-Kampagnen und Fundraising-Initiativen direkt auf Deiner Website. Mit voller Integration in BuddyPress und einer beeindruckenden Bandbreite an Features bietet es eine sichere, flexible und benutzerfreundliche Lösung für alle Fundraising-Anforderungen.
 
 Erstelle Spendenbuttons, komplexe Crowdfundingkampagnen oder lasse Deine Besucher Deine Projekte unterstützen - ganz ohne die hohen Gebühren von externen Plattformen.
+
+Mit aktivem Upfront steht im Tab „Plugins“ das Element „Spendenaktion“ bereit. Wähle eine veröffentlichte,
+nicht passwortgeschützte Kampagne und stelle Titel, Beschreibung, Unterstützerzahl und Spendenbetrag
+direkt in der Editorleiste ein. Unter „Darstellung“ wählst Du ein natives Upfront-Preset und bearbeitest
+dessen Farben, Schrift, Rahmen, Ecken und CSS. Standard, Hell und Dunkel sind enthalten.
+Die Vorschau enthält kein Zahlungsformular. Inhalte und Spendenabwicklung bleiben in PS Fundraising;
+vorhandene Shortcodes funktionieren unverändert weiter.
 
 === Spende oder Crowdfunding ===
 
@@ -87,18 +94,24 @@ PS Fundraising bietet umfangreiche Möglichkeiten zur Anpassung für Entwickler.
 === Verfügbare Widgets ===
 
 Das Plugin enthält mehrere vorgefertigte Widgets:
-* Fundraiser Panel: Zeigt Details einer Spendenaktionen
-* Fundraisers List: Listet alle aktiven Spendenaktionen auf
-* Pledges Panel: Zeigt Spenden/Versprechen an
-* Recent Fundraisers: Zeigt die neuesten Spendenaktionen
-* Simple Donation: Einfacher Spendendbutton
+* Spendenaktion im Überblick: Zeigt Kampagneninformationen und den Spendenbutton
+* Spendenaktionen als Liste: Verlinkt alle oder ausgewählte Spendenaktionen
+* Neueste Unterstützungen: Zeigt abgeschlossene Unterstützungen in einer sortierbaren Liste
+* Neueste Spendenaktionen: Zeigt zuletzt veröffentlichte Spendenaktionen
+* Einfacher Spendenbutton: Erstellt einen PayPal-Spendenbutton mit wählbarem oder festem Betrag
 
 === Verfügbare Shortcodes ===
 
-* `[fundraiser id="123"]` - Zeigt eine einzelne Spendenaktionen
-* `[fundraisers]` - Zeigt alle Spendenaktionen
-* `[fundraiser_list]` - Listet Spendenaktionen auf
-* `[simple_donation]` - Einfacher Spendendbutton
+* `[fundraiser_panel id="123"]` - Zeigt eine Spendenaktion
+* `[pledges_panel id="123" sort_type="last" number_pledges="7"]` - Zeigt Unterstützungen
+* `[donate_button button_type="default" title="Spenden"]` - Einfacher PayPal-Spendenbutton
+* `[progress_bar id="123" style="0"]` - Zeigt den Fortschritt einer Spendenaktion
+
+Im klassischen Editor öffnet der Fundraising-Button einen Dialog zum Einfügen der
+vier Shortcode-Typen. Unter WordPress mit Block-Editor stehen dieselben Funktionen
+zusätzlich als Blöcke für Beiträge, Seiten und Block-Widgetbereiche bereit.
+In ClassicPress werden keine Gutenberg-Blöcke oder Block-Editor-Skripte geladen.
+Bestehende Shortcodes und klassische Widgets bleiben unverändert nutzbar.
 
 Du kannst im Stammordner Deines aktiven Themas neue Dateien erstellen, die beim Anzeigen einer Spendenaktion verwendet werden.
 
@@ -205,7 +218,18 @@ Erstelle eine CSS-Datei und speichere sie im `/styles/` Ordner oder in `wp-conte
 
 == Changelog ==
 
+= 1.0.4 =
+* Bestehende Widgets erhalten ein responsives, theme-neutrales Grundlayout, ohne Widget-IDs oder gespeicherte Einstellungen zu ändern.
+* Veraltete Stiloptionen der Spenden-Widgets werden zuverlässig auf das moderne Layout abgebildet; Unterstützer-Widgets speichern ihre Stilwahl wieder.
+* Beschreibungen in Spendenaktions- und Listen-Widgets werden korrekt angezeigt und sicher ausgegeben.
+* Der Shortcode-Dialog im klassischen Editor wurde ohne iFrame neu gestaltet.
+* WordPress erhält optionale Fundraising-Blöcke für Inhalte und Widgetbereiche; unter ClassicPress bleiben diese vollständig deaktiviert.
+* Widget-Namen und Einstellungen verständlicher formuliert; nicht wirksame Optionen des einfachen Spendenbuttons aus der Oberfläche entfernt.
+
 = 1.0.3 =
+* Native Upfront-Presets mit Gestaltungsfeldern und Preset-CSS ergänzt; Inhaltswechsel aktualisieren Raster und Element-Griffe über den normalen Renderablauf.
+* Upfront-Element für veröffentlichte Spendenaktionen mit Kampagnenauswahl, Darstellungsoptionen, lokalem Symbol und regulärem Raster ergänzt.
+* Nicht interaktive Editor-Vorschau ohne Zahlungsformular; native Kampagnen-Ressourcen werden im Frontend rechtzeitig vor der Ausgabe geladen.
 * Mobile Spendenliste verbessert: nicht benötigte Spalten werden auf schmalen Bildschirmen ausgeblendet und die Tabelle bleibt lesbar.
 * PHP-Deprecation im PayPal-Gateway durch korrigierte Trennzeichen der case-Anweisungen behoben.
 * Shortcode-Generator auf einen nativen HTML-Dialog umgestellt; Thickbox-Abhängigkeiten im Editor und Frontend entfernt.

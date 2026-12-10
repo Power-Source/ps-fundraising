@@ -3,14 +3,14 @@
 Plugin Name: PS Fundraising
 Plugin URI: https://psource.eimen.net/psource/ps-fundraising/
 Description: Erstelle eine Spendenseite für jeden Zweck oder jedes Projekt.
-Version: 1.0.3
+Version: 1.0.4
 Text Domain: wdf
 Author: PSOURCE
 Domain Path: /languages
-Author URI: https://nerdservice.eimen.net
+Author URI: https://psource.eimen.net/
 
 
-Copyright 2020-2026 DerN3rd (https://nerdservice.eimen.net)
+Copyright 2020-2026 DerN3rd (https://psource.eimen.net/)
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License (Version 2 - GPLv2) as published by
@@ -91,6 +91,12 @@ add_action('plugins_loaded', function() use ($textdomain_handler) {
 
 define ('WDF_PLUGIN_URL', plugins_url('', __FILE__ ));
 require_once WDF_PLUGIN_BASE_DIR . '/lib/style-functions.php';
+require_once WDF_PLUGIN_BASE_DIR . '/lib/shortcode-editor.php';
+
+add_action('upfront-core-initialized', function() {
+	require_once WDF_PLUGIN_BASE_DIR . '/lib/integrations/upfront/class-wdf-upfront.php';
+	WDF_Upfront::register();
+});
 
 
 // Gotta do this here so it doesnt save over what we just deleted.
@@ -129,7 +135,7 @@ class WDF {
 	public $wdf_msg = false;
 
 	function _vars() {
-		$this->version = '1.0.3';
+		$this->version = '1.0.4';
 		$this->defaults = array(
 			'currency' => 'EUR',
 			'dir_slug' => 'spendenaktionen',
@@ -1478,9 +1484,51 @@ class WDF {
 	function enqueue_scripts() {
 		wp_register_script( 'wdf-base', WDF_PLUGIN_URL . '/js/wdf-base.js', array('jquery'), $this->version, false );
 		wp_register_style( 'wdf-progress', WDF_PLUGIN_URL . '/css/wdf-progress.css', array(), $this->version, 'screen' );
+		wp_register_style( 'wdf-widgets', WDF_PLUGIN_URL . '/css/wdf-widgets.css', array(), $this->version );
 		if(is_array($this->styles) && !empty($this->styles)) {
 			foreach($this->styles as $key => $label) {
 				wp_register_style( 'wdf-style-'.$key, WDF_PLUGIN_URL . '/styles/'.$key.'.css', null, $this->version );
+			}
+		}
+		$widget_bases = array(
+			'wdf_simple_donation',
+			'wdf_recent_fundraisers',
+			'wdf_fundraisers_list',
+			'wdf_fundraiser_panel',
+			'wdf_pledges_panel',
+		);
+		$has_active_widget = false;
+		foreach($widget_bases as $widget_base) {
+			if(is_active_widget(false, false, $widget_base, true)) {
+				$has_active_widget = true;
+				break;
+			}
+		}
+		if($has_active_widget) {
+			wp_enqueue_style('wdf-widgets');
+		}
+		if(is_active_widget(false, false, 'wdf_fundraiser_panel', true)) {
+			wp_enqueue_style('wdf-progress');
+			wp_enqueue_style('wdf-style-wdf-modern');
+		}
+		foreach(array('wdf_simple_donation', 'wdf_fundraiser_panel', 'wdf_pledges_panel') as $widget_base) {
+			if(!is_active_widget(false, false, $widget_base, true)) {
+				continue;
+			}
+			$instances = get_option('widget_'.$widget_base, array());
+			if(!is_array($instances)) {
+				continue;
+			}
+			foreach($instances as $instance) {
+				if(!is_array($instance) || empty($instance['style'])) {
+					continue;
+				}
+				$style = wdf_normalize_style($instance['style']);
+				if('wdf-custom' === $style) {
+					add_action('wp_head', array($this, 'inject_custom_css'));
+				} else {
+					wp_enqueue_style('wdf-style-'.$style);
+				}
 			}
 		}
 		global $wp_query;
@@ -1536,8 +1584,9 @@ class WDF {
 				wp_enqueue_script('wdf-media');
 				wp_localize_script('wdf-media', 'wdfMedia', array(
 					'close' => __('Schließen', 'wdf'),
-					'loading' => __('Lade Shortcode-Optionen ...', 'wdf'),
-					'loadError' => __('Die Shortcode-Optionen konnten nicht geladen werden. Bitte schließe den Dialog und versuche es erneut.', 'wdf'),
+					'insert' => __('Shortcode einfügen', 'wdf'),
+					'definitions' => wdf_editor_definitions(),
+					'invalidCharacters' => __('Bitte entferne doppelte Anführungszeichen, umgekehrte Schrägstriche, eckige Klammern und Zeilenumbrüche aus den Eingaben.', 'wdf'),
 					'insertError' => __('Der Shortcode konnte nicht eingefügt werden. Bitte prüfe, ob der Beitragseditor verfügbar ist.', 'wdf'),
 				));
 			}
@@ -1706,10 +1755,10 @@ class WDF {
 			.wdf_media_cont.is-active { display: block; }
 		</style>
 		<?php
-		$this->media_donate_button_iframe(false);
-		$this->media_fundraiser_iframe(false);
-		$this->media_pledges_iframe(false);
-		$this->media_progress_bar_iframe(false);
+		$this->media_donate_button_iframe(false, $tab);
+		$this->media_fundraiser_iframe(false, $tab);
+		$this->media_pledges_iframe(false, $tab);
+		$this->media_progress_bar_iframe(false, $tab);
 		?>
 		<script type="text/javascript">
 			jQuery(function($) {
@@ -1766,16 +1815,16 @@ class WDF {
 			($context == 'content') &&
 			($pagenow != 'index.php')
 		) {
-			echo '<button type="button" title="'.esc_attr__('Füge Fundraising-Shortcodes ein','wdf').'" class="button add_media" id="add_wdf" aria-haspopup="dialog" data-url="'.esc_url(admin_url('media-upload.php?post_id='.(int)$post->ID).'&tab=donate_button&wdf=1').'"><img alt="'.esc_attr__('Füge Fundraising-Shortcodes ein','wdf').'" src="'.esc_url(WDF_PLUGIN_URL.'/img/sm_ico.png').'"></button>';
+			echo '<button type="button" title="'.esc_attr__('Füge Fundraising-Shortcodes ein','wdf').'" class="button add_media" id="add_wdf" aria-haspopup="dialog"><img alt="'.esc_attr__('Füge Fundraising-Shortcodes ein','wdf').'" src="'.esc_url(WDF_PLUGIN_URL.'/img/sm_ico.png').'"></button>';
 		}
 	}
-	function media_progress_bar_iframe($include_header = true) {
+	function media_progress_bar_iframe($include_header = true, $active_tab = '') {
 		$settings = get_option('wdf_settings');
 		$funders = $this->get_media_funders();
 		if ( $include_header ) {
 			media_upload_header();
 		} ?>
-		<form class="wdf_media_cont media-item" id="media_progress_bar">
+		<form class="wdf_media_cont<?php echo 'progress_bar' === $active_tab ? ' is-active' : ''; ?> media-item" id="media_progress_bar">
 			<h3 class="media-title"><?php _e('Füge einen Fortschrittsbalken hinzu','wdf'); ?></h3>
 			<span class="description"><?php _e('Nur Spendenaktionen, die ein Ziel haben, können einen Fortschrittsbalken anzeigen','wdf'); ?></span>
 			<div id="media-items">
@@ -1854,7 +1903,7 @@ class WDF {
 
 		<?php
 	}
-	function media_donate_button_iframe($include_header = true) {
+	function media_donate_button_iframe($include_header = true, $active_tab = '') {
 		$settings = get_option('wdf_settings');
 		if ( $include_header ) {
 			media_upload_header();
@@ -1863,7 +1912,7 @@ class WDF {
 			.wdf_button_type { display:none; }
 			table.describe th.label { width:150px; }
 		</style>
-		<form class="wdf_media_cont" id="media_donate_button">
+		<form class="wdf_media_cont<?php echo 'donate_button' === $active_tab ? ' is-active' : ''; ?>" id="media_donate_button">
 			<h3 class="media-title"><?php _e('Füge einen Spendenknopf hinzu','wdf'); ?></h3>
 			<div id="media-items">
 				<div class="media-item media-blank">
@@ -1944,14 +1993,14 @@ class WDF {
 		</form>
 		<?php
 	}
-	function media_fundraiser_iframe($include_header = true) {
+	function media_fundraiser_iframe($include_header = true, $active_tab = '') {
 			$content = '';
 			$settings = get_option('wdf_settings');
 			$funders = $this->get_media_funders();
 			if ( $include_header ) {
 				media_upload_header();
 			}?>
-			<form class="wdf_media_cont media-item" id="media_fundraising">
+			<form class="wdf_media_cont<?php echo 'fundraising' === $active_tab ? ' is-active' : ''; ?> media-item" id="media_fundraising">
 			<h3 class="media-title"><?php printf(__('Ein %s Formular hinzufügen','wdf'), $settings['funder_labels']['singular_name']); ?></h3>
 
 			<div id="media-items">
@@ -2007,14 +2056,14 @@ class WDF {
 
 			</form><?php
 	}
-	function media_pledges_iframe($include_header = true) {
+	function media_pledges_iframe($include_header = true, $active_tab = '') {
 			$content = '';
 			$settings = get_option('wdf_settings');
 			$funders = $this->get_media_funders();
 			if ( $include_header ) {
 				media_upload_header();
 			}?>
-			<form class="wdf_media_cont media-item" id="media_pledges">
+			<form class="wdf_media_cont<?php echo 'pledges' === $active_tab ? ' is-active' : ''; ?> media-item" id="media_pledges">
 			<h3 class="media-title"><?php printf(__('Liste von %s hinzufügen','wdf'), $settings['donation_labels']['plural_name']); ?></h3>
 
 			<div id="media-items">

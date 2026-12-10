@@ -2,8 +2,10 @@
 
 if(!function_exists('donate_button_shortcode')) {
 	function donate_button_shortcode($atts) {
-		if(isset($atts['title']))
-			$content = sprintf( apply_filters( 'wdf_fundaiser_panel_shortcode_title', '<div class="wdf_shortcode_title"><h2>%s</h2></div>'), $atts['title'] );
+		$atts = array_merge( array( 'title' => '', 'button_type' => 'default' ), (array) $atts );
+		$content = '';
+		if(!empty($atts['title']))
+			$content = sprintf( apply_filters( 'wdf_fundaiser_panel_shortcode_title', '<div class="wdf_shortcode_title"><h2>%s</h2></div>'), esc_html( $atts['title'] ) );
 
 		$content .= wdf_pledge_button(false,'widget_simple_donate',null,array('widget_args' => $atts));
 		return $content;
@@ -29,6 +31,12 @@ if(!function_exists('fundraiser_panel_shortcode')) {
 if(!function_exists('fundraiser_pledges_shortcode')) {
 	function fundraiser_pledges_shortcode($atts) {
 		$content = '';
+		$atts = array_merge( array( 'sort_type' => 'last', 'number_pledges' => 7 ), (array) $atts );
+		if ( ! is_numeric( $atts['number_pledges'] ) || (int) $atts['number_pledges'] < 1 ) {
+			$atts['number_pledges'] = 7;
+		} else {
+			$atts['number_pledges'] = (int) $atts['number_pledges'];
+		}
 		if(isset($atts['id']) && is_numeric($atts['id']) ) {
 			$atts['shortcode'] = true;
 			$content .= wdf_pledges_panel(false, $atts['id'], 'shortcode', $atts);
@@ -55,7 +63,7 @@ if(!function_exists('wdf_fundraiser_page')) {
 if(!function_exists('wdf_fundraiser_panel')) {
 	function wdf_fundraiser_panel($echo = true, $post_id = '', $context = '', $args = array() ) {
 		global $post;
-		if(isset($args['shortcode']) && $args['shortcode'] == true && isset($args['id']) && $args['id'] == $post->ID)
+		if(isset($args['shortcode']) && $args['shortcode'] == true && isset($args['id']) && isset($post->ID) && $args['id'] == $post->ID)
 			return false;
 
 		$settings = get_option('wdf_settings');
@@ -148,8 +156,7 @@ if(!function_exists('wdf_pledges_panel')) {
 		if($donations) {
 			$settings = get_option('wdf_settings');
 
-			$funder = get_post($post_id);
-			if(!$funder)
+			if ( (string) $post_id !== '0' && ! get_post($post_id) )
 				return false;
 
 			$content .= '<div class="wdf_pledges_panel">';
@@ -574,9 +581,10 @@ if(!function_exists('wdf_progress_bar_shortcode')) {
 	function wdf_progress_bar_shortcode($atts) {
 		global $post;
 		$defaults = array(
-			'id' => ($post->post_type == 'funder' ? $post->ID : ''),
+			'id' => (isset($post->post_type) && $post->post_type == 'funder' ? $post->ID : ''),
 			'total' => NULL,
 			'goal' => NULL,
+			'style' => '',
 			'show_totals' => 'no',
 			'show_title' => 'no'
 		);
@@ -767,12 +775,12 @@ if(!function_exists('wdf_pledge_button')) {
 			global $post;
 			if (isset($post) && is_object($post) && isset($post->ID)) {
 				$post_id = $post->ID;
-			} else {
+			} else if ( $context != 'widget_simple_donate' ) {
 				return false; // Kein Post verfügbar, Funktion abbrechen
 			}
 		}
 		$settings = get_option('wdf_settings');
-		$meta = get_post_custom($post_id);
+		$meta = $context == 'widget_simple_donate' ? array() : get_post_custom($post_id);
 
 		//Default $atts
 		$default_args = array(
@@ -798,9 +806,9 @@ if(!function_exists('wdf_pledge_button')) {
 				$pp_url = 'https://www.paypal.com/cgi-bin/webscr';
 			}
 
-			$style = (isset($args['widget_args']['style']) ? $args['widget_args']['style'] : $meta['wdf_style'][0] );
+			$style = !empty($args['widget_args']['style']) ? wdf_normalize_style($args['widget_args']['style']) : 'wdf-modern';
 			$content .= '
-				<form action="'.$pp_url.'" method="post" target="_blank" class="'.$style.'">
+				<form action="'.$pp_url.'" method="post" target="_blank" class="'.esc_attr($style).' wdf_simple_donation_form">
 				<input type="hidden" name="cmd" value="_donations" />
 				<input type="hidden" name="business" value="'.is_email($paypal_email).'" />
 				<input type="hidden" name="lc" value="'.esc_attr($settings['currency']).'" />
@@ -839,7 +847,8 @@ if(!function_exists('wdf_pledge_button')) {
 				$content .= '<img alt="" border="0" src="https://www.paypalobjects.com/en_US/i/scr/pixel.gif" width="1" height="1">';
 			} else if (isset($args['widget_args']['button_type']) && $args['widget_args']['button_type'] == 'custom') {
 				//Use Custom Submit Button
-				wp_enqueue_style('wdf-style-'.$args['widget_args']['style']);
+				if('wdf-custom' !== $style)
+					wp_enqueue_style('wdf-style-'.$style);
 				$button_text = (!empty($args['widget_args']['button_text']) ? esc_attr($args['widget_args']['button_text']) : __('Donate Now','wdf'));
 				$content .= '<input class="wdf_send_pledge" type="submit" name="submit" value="'.$button_text.'" /> ';
 			}

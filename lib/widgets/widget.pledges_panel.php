@@ -13,8 +13,8 @@ class WDF_Pledges_Panel extends WP_Widget {
 	function __construct() {
 		// Instantiate the parent object
 		$settings = get_option('wdf_settings');
-		parent::__construct( 'wdf_pledges_panel', sprintf(__('%s Panel','wdf'),esc_attr($settings['donation_labels']['plural_name'])), array(
-			'description' =>  sprintf(__('Wenn es sich bei der aktuellen Seite um eine einzelne %1$s-Seite handelt, werden in diesem Bereich die letzten %2$s für die %1$s angezeigt. Du kannst es auch verwenden, um Informationen für bestimmte %1$s oder alle anzuzeigen','wdf'),esc_attr($settings['funder_labels']['singular_name']),esc_attr($settings['donation_labels']['plural_name']))
+		parent::__construct( 'wdf_pledges_panel', sprintf(__('Neueste %s','wdf'),esc_attr($settings['donation_labels']['plural_name'])), array(
+			'description' => sprintf(__('Zeigt abgeschlossene %2$s einer einzelnen %1$s oder mehrerer Spendenaktionen an.','wdf'),esc_attr($settings['funder_labels']['singular_name']),esc_attr($settings['donation_labels']['plural_name']))
 		) );
 	}
 
@@ -24,14 +24,18 @@ class WDF_Pledges_Panel extends WP_Widget {
 
 	    // Standardwerte setzen
 		$defaults = array(
-			'title' => '',
-			'number_pledges' => '',
-			'style' => '',
+			'title' => __('Neueste Unterstützungen','wdf'),
+			'number_pledges' => 7,
+			'style' => 'wdf-modern',
 			'single_fundraiser' => '0',
-			'funder' => '',
-			'sort_type' => ''
+			'funder' => '0',
+			'sort_type' => 'last'
 		);
 		$instance = wp_parse_args( $instance, $defaults );
+		$instance['number_pledges'] = absint($instance['number_pledges']);
+		if ( 0 === $instance['number_pledges'] ) {
+			$instance['number_pledges'] = 7;
+		}
 
 		if($instance['single_fundraiser'] == '1') {
 			$donations = $wdf->get_pledge_list($instance['funder']);
@@ -42,7 +46,9 @@ class WDF_Pledges_Panel extends WP_Widget {
 				if(isset($instance['title']) && !empty($instance['title']))
 					$content .= $args['before_title'] . esc_attr(apply_filters('widget_title', $instance['title'])) . $args['after_title'];
 
+				$content .= '<div class="wdf-widget wdf-widget--pledges '.esc_attr(wdf_normalize_style($instance['style'])).'">';
 				$content .= wdf_pledges_panel( false, $instance['funder'], 'widget', $instance );
+				$content .= '</div>';
 				$content .= $args['after_widget'];
 				echo $content;
 			}
@@ -61,7 +67,9 @@ class WDF_Pledges_Panel extends WP_Widget {
 					if(isset($instance['title']) && !empty($instance['title']))
 						$content .= $args['before_title'] . esc_attr(apply_filters('widget_title', $instance['title'])) . $args['after_title'];
 
+					$content .= '<div class="wdf-widget wdf-widget--pledges '.esc_attr(wdf_normalize_style($instance['style'])).'">';
 					$content .= wdf_pledges_panel( false, $wp_query->posts[0]->ID, 'widget', $instance );
+					$content .= '</div>';
 					$content .= $args['after_widget'];
 					echo $content;
 				}
@@ -74,7 +82,11 @@ class WDF_Pledges_Panel extends WP_Widget {
 		$instance = $old_instance;
 		$instance['title'] = esc_attr($new_instance['title']);
 		$instance['sort_type'] = esc_attr($new_instance['sort_type']);
+		$instance['style'] = isset($new_instance['style']) ? sanitize_key($new_instance['style']) : 'wdf-modern';
 		$instance['number_pledges'] = absint($new_instance['number_pledges']);
+		if ( 0 === $instance['number_pledges'] ) {
+			$instance['number_pledges'] = 7;
+		}
 		$instance['single_fundraiser'] = esc_attr($new_instance['single_fundraiser']);
 		$instance['funder'] = esc_attr( absint($new_instance['funder']) );
 		
@@ -83,35 +95,59 @@ class WDF_Pledges_Panel extends WP_Widget {
 
 	function form( $instance ) {		
 		global $wdf;
-		$settings = get_option('wdf_settings');
 
-		$instance_defaults = array( 'title', 'number_pledges', 'style', 'single_fundraiser', 'funder', 'sort_type' );
-		foreach($instance_defaults as $instance_default)
-			if(!isset($instance[$instance_default]))
-				$instance[$instance_default] = '';
+		$instance_defaults = array(
+			'title' => __('Neueste Unterstützungen','wdf'),
+			'number_pledges' => 7,
+			'style' => 'wdf-modern',
+			'single_fundraiser' => '0',
+			'funder' => '0',
+			'sort_type' => 'last',
+		);
+		$instance = wp_parse_args($instance, $instance_defaults);
+		$instance['number_pledges'] = absint($instance['number_pledges']);
+		if ( 0 === $instance['number_pledges'] ) {
+			$instance['number_pledges'] = 7;
+		}
 		?>
 		<p>
-			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e('Titel','wdf'); ?></label><br />
-			<input id="<?php echo $this->get_field_id( 'title' ); ?>" type="text" name="<?php echo $this->get_field_name('title'); ?>" class="widefat" value="<?php echo (isset($instance['title']) ? $instance['title'] : __('Recent Fundraisers','wdf')); ?>" />
+			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e('Überschrift (optional)','wdf'); ?></label><br />
+			<input id="<?php echo $this->get_field_id( 'title' ); ?>" type="text" name="<?php echo $this->get_field_name('title'); ?>" class="widefat" value="<?php echo esc_attr($instance['title']); ?>" />
+			<span class="description"><?php _e('Wird oberhalb der Liste angezeigt. Leer lassen, um keine Überschrift auszugeben.','wdf'); ?></span>
 		</p>
 		<p>
-			<label for="<?php echo $this->get_field_id( 'number_pledges' ); ?>"><?php printf(__('Anzahl der anzuzeigenden %s','wdf'),esc_attr($settings['donation_labels']['singular_name']) ); ?></label>
-			<input id="<?php echo $this->get_field_id( 'number_pledges' ); ?>" type="number" min="1" name="<?php echo $this->get_field_name('number_pledges'); ?>" value="<?php echo (isset($instance['number_pledges']) ? $instance['number_pledges'] : ''); ?>" />
+			<label for="<?php echo $this->get_field_id( 'style' ); ?>"><?php _e('Darstellung','wdf'); ?></label><br />
+			<select id="<?php echo $this->get_field_id( 'style' ); ?>" name="<?php echo $this->get_field_name('style'); ?>">
+				<?php
+				$styles = method_exists($wdf, 'get_styles') ? $wdf->get_styles() : array();
+				if(is_array($styles)) :
+					foreach($styles as $style_key => $style_label) : ?>
+						<option value="<?php echo esc_attr($style_key); ?>" <?php selected(wdf_normalize_style($instance['style']), $style_key); ?>><?php echo esc_html($style_label); ?></option>
+					<?php endforeach;
+				endif; ?>
+			</select>
+			<span class="description"><?php _e('Legt das Farbschema und Aussehen dieser Liste fest.','wdf'); ?></span>
 		</p>
 		<p>
-			<label for="<?php echo $this->get_field_id( 'sort_type' ); ?>"><?php _e('Sortiertyp','wdf'); ?></label>
+			<label for="<?php echo $this->get_field_id( 'number_pledges' ); ?>"><?php _e('Anzahl der Unterstützungen','wdf'); ?></label>
+			<input id="<?php echo $this->get_field_id( 'number_pledges' ); ?>" type="number" min="1" name="<?php echo $this->get_field_name('number_pledges'); ?>" value="<?php echo esc_attr($instance['number_pledges']); ?>" />
+			<span class="description"><?php _e('Wie viele abgeschlossene Unterstützungen sollen angezeigt werden? Standard: 7.','wdf'); ?></span>
+		</p>
+		<p>
+			<label for="<?php echo $this->get_field_id( 'sort_type' ); ?>"><?php _e('Sortierung','wdf'); ?></label>
 			<select id="<?php echo $this->get_field_id( 'sort_type' ); ?>" name="<?php echo $this->get_field_name('sort_type'); ?>">
-				<option value="last" <?php echo selected($instance['sort_type'],'last'); ?>><?php _e('Zuletzt zuerst','wdf'); ?></option>
-				<option value="top" <?php echo selected($instance['sort_type'],'top'); ?>><?php _e('Erfolgreichste zuerst','wdf'); ?></option>
+				<option value="last" <?php echo selected($instance['sort_type'],'last'); ?>><?php _e('Neueste zuerst','wdf'); ?></option>
+				<option value="top" <?php echo selected($instance['sort_type'],'top'); ?>><?php _e('Höchste Beträge zuerst','wdf'); ?></option>
 			</select>
 		</p>
 
 		<p>
-			<label for="<?php echo $this->get_field_id( 'single_fundraiser' ); ?>"><?php printf(__('Anzeige für eine bestimmte %s oder alle','wdf'),esc_attr($settings['funder_labels']['singular_name'])); ?></label>
+			<label for="<?php echo $this->get_field_id( 'single_fundraiser' ); ?>"><?php _e('Spendenaktionen auswählen','wdf'); ?></label>
 			<select id="<?php echo $this->get_field_id( 'single_fundraiser' ); ?>" class="wdf_toggle" rel="wdf_panel_single_pledges" name="<?php echo $this->get_field_name('single_fundraiser'); ?>">
-				<option value="0" <?php echo selected($instance['single_fundraiser'],'0'); ?>><?php _e('Nein','wdf'); ?></option>
-				<option value="1" <?php echo selected($instance['single_fundraiser'],'1'); ?>><?php _e('Ja','wdf'); ?></option>
+				<option value="0" <?php echo selected($instance['single_fundraiser'],'0'); ?>><?php _e('Aktuelle Spendenaktion (nur auf ihrer Detailseite)','wdf'); ?></option>
+				<option value="1" <?php echo selected($instance['single_fundraiser'],'1'); ?>><?php _e('Unten festlegen: alle oder eine bestimmte','wdf'); ?></option>
 			</select>
+			<span class="description"><?php _e('Die feste Auswahl funktioniert auch auf anderen Seiten.','wdf'); ?></span>
 		</p>
 
 		<div rel="wdf_panel_single_pledges" <?php echo ((int)$instance['single_fundraiser'] != 1 ? 'style="display: none;"' : ''); ?>>
@@ -122,12 +158,12 @@ class WDF_Pledges_Panel extends WP_Widget {
 				<p>
 					<label for="<?php echo $this->get_field_id( 'funder_a' ); ?>">
 						<input id="<?php echo $this->get_field_id( 'funder_a' ); ?>" <?php echo checked($instance['funder'],'0'); ?> type="radio" name="<?php echo $this->get_field_name('funder'); ?>" value="0" />
-						<?php printf(__('Alle %s','wdf'), $settings['funder_labels']['plural_name']); ?>
+						<?php _e('Alle Spendenaktionen','wdf'); ?>
 					</label><br />
 					<?php foreach($query as $funder) : ?>
-						<label for="<?php echo $this->get_field_id( 'funder_b' ); ?>">
-							<input id="<?php echo $this->get_field_id( 'funder_b' ); ?>" <?php echo checked($instance['funder'],$funder->ID); ?> type="radio" name="<?php echo $this->get_field_name('funder'); ?>" value="<?php echo $funder->ID; ?>" />
-							<?php echo $funder->post_title; ?>
+						<label for="<?php echo $this->get_field_id( 'funder_' . $funder->ID ); ?>">
+							<input id="<?php echo $this->get_field_id( 'funder_' . $funder->ID ); ?>" <?php echo checked($instance['funder'],$funder->ID); ?> type="radio" name="<?php echo $this->get_field_name('funder'); ?>" value="<?php echo $funder->ID; ?>" />
+							<?php echo esc_html($funder->post_title); ?>
 						</label><br />
 					<?php endforeach; ?>
 				</p>

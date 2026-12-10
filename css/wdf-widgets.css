@@ -1,0 +1,97 @@
+.wdf-widget {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	color: inherit;
+}
+
+.wdf-widget *,
+.wdf-widget *::before,
+.wdf-widget *::after {
+	box-sizing: border-box;
+}
+
+.wdf-widget .wdf_widget_description,
+.wdf_fundraiser_panel .wdf_widget_description {
+	margin: 0 0 1rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.wdf-widget__list,
+.wdf-widget--pledges .wdf_pledges_panel > ul {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wdf-widget__list li,
+.wdf-widget--pledges .wdf_pledges_panel > ul > li {
+	min-width: 0;
+	margin: 0;
+	padding: 0.7rem 0.85rem;
+	border: 1px solid rgba(0, 0, 0, 0.14);
+	border-radius: 0.5rem;
+	background: rgba(127, 127, 127, 0.06);
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.wdf-widget__list a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.wdf-widget__list a:hover,
+.wdf-widget__list a:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.wdf-widget--donation form {
+	max-width: 100%;
+	margin: 0;
+}
+
+.wdf-widget--donation label {
+	display: inline-block;
+	margin: 0 0 0.75rem;
+}
+
+.wdf-widget--donation .wdf_send_pledge {
+	display: inline-flex;
+	min-height: 2.75rem;
+	max-width: 100%;
+	align-items: center;
+	justify-content: center;
+	padding: 0.65rem 1rem;
+	border: 0;
+	border-radius: 0.4rem;
+	background: #176b5b;
+	color: #fff;
+	cursor: pointer;
+	font: inherit;
+	font-weight: 600;
+	line-height: 1.25;
+	text-align: center;
+	white-space: normal;
+}
+
+.wdf-widget--donation .wdf_send_pledge:hover,
+.wdf-widget--donation .wdf_send_pledge:focus-visible {
+	background: #105347;
+	color: #fff;
+}
+
+.wdf-widget--donation input[type="image"] {
+	max-width: 100%;
+	height: auto;
+}
+
+.wdf-widget--donation :focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 3px;
+}

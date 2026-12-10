@@ -15,10 +15,17 @@ if(!function_exists('wdf_show_stat')) {
 
 if(!function_exists('wdf_normalize_style')) {
 	function wdf_normalize_style($style) {
-		$legacy_styles = array('wdf-basic', 'wdf-dark', 'wdf-fresh', 'wdf-minimal', 'wdf-note', 'wdf-material');
+		$legacy_styles = array(
+			'wdf-basic', 'wdf-dark', 'wdf-fresh', 'wdf-minimal', 'wdf-note', 'wdf-material',
+			'wdf_default', 'wdf_dark', 'wdf_fresh', 'wdf_note',
+		);
 
 		if(empty($style) || in_array($style, $legacy_styles, true)) {
 			return 'wdf-modern';
+		}
+
+		if('custom' === $style) {
+			return 'wdf-custom';
 		}
 
 		return sanitize_html_class($style);

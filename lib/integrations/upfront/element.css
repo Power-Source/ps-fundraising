@@ -1,0 +1,16 @@
+.upfront-ui .upfront-icon-element.upfront-fundraising-element:before {
+	background: none;
+	content: "\44";
+	font: 24px/24px upfront-builtin-icons;
+	text-align: center;
+	text-transform: none;
+}
+
+.upfront-fundraising-content {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.upfront-fundraising-content .wdf-modern {
+	min-width: 0;
+}

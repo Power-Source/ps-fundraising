@@ -1,0 +1,27 @@
+#page .<?php echo $properties['id'] ?> .upfront-fundraising-content .wdf-modern {
+	<?php if (!empty($properties['bgcolor'])) { ?>background-color: <?php echo $properties['bgcolor'] ?>; --wdf-modern-muted-surface: <?php echo $properties['bgcolor'] ?>;<?php } ?>
+	<?php if (!empty($properties['color'])) { ?>color: <?php echo $properties['color'] ?>; --wdf-modern-text: <?php echo $properties['color'] ?>;<?php } ?>
+	<?php if (!empty($properties['card_bgcolor'])) { ?>--wdf-modern-surface: <?php echo $properties['card_bgcolor'] ?>;<?php } ?>
+	<?php if (!empty($properties['muted_color'])) { ?>--wdf-modern-muted: <?php echo $properties['muted_color'] ?>;<?php } ?>
+	<?php if (!empty($properties['accent'])) { ?>--wdf-modern-primary: <?php echo $properties['accent'] ?>;<?php } ?>
+	<?php if (!empty($properties['hover_accent'])) { ?>--wdf-modern-primary-hover: <?php echo $properties['hover_accent'] ?>;<?php } ?>
+	<?php if (!empty($properties['fontface'])) { ?>font-family: <?php echo $properties['fontface'] ?>;<?php } ?>
+	<?php if (!empty($properties['fontsize'])) { ?>font-size: <?php echo $properties['fontsize'] ?><?php if (!empty($properties['fontsize-unit'])) { ?><?php echo $properties['fontsize-unit'] ?><?php } else { ?>px<?php } ?>;<?php } ?>
+	<?php if (!empty($properties['fontstyle_weight'])) { ?>font-weight: <?php echo $properties['fontstyle_weight'] ?>;<?php } ?>
+	<?php if (!empty($properties['fontstyle_style'])) { ?>font-style: <?php echo $properties['fontstyle_style'] ?>;<?php } ?>
+	<?php if (!empty($properties['lineheight'])) { ?>line-height: <?php echo $properties['lineheight'] ?><?php if (!empty($properties['lineheight-unit'])) { ?><?php echo $properties['lineheight-unit'] ?><?php } ?>;<?php } ?>
+	<?php if (!empty($properties['useborder'])) { ?>border: <?php echo $properties['borderwidth'] ?><?php if (!empty($properties['borderwidth-unit'])) { ?><?php echo $properties['borderwidth-unit'] ?><?php } else { ?>px<?php } ?> <?php echo $properties['bordertype'] ?> <?php echo $properties['bordercolor'] ?>; --wdf-modern-border: <?php echo $properties['bordercolor'] ?>;<?php } ?>
+	<?php if (!empty($properties['useradius'])) { ?>border-radius: <?php echo $properties['borderradius1'] ?>px <?php echo $properties['borderradius2'] ?>px <?php echo $properties['borderradius4'] ?>px <?php echo $properties['borderradius3'] ?>px; --wdf-modern-radius: <?php echo $properties['borderradius1'] ?>px <?php echo $properties['borderradius2'] ?>px <?php echo $properties['borderradius4'] ?>px <?php echo $properties['borderradius3'] ?>px;<?php } ?>
+}
+#page .<?php echo $properties['id'] ?> .upfront-fundraising-content .wdf_shortcode_title h2 {
+	<?php if (!empty($properties['title_color'])) { ?>color: <?php echo $properties['title_color'] ?>;<?php } ?>
+}
+#page .<?php echo $properties['id'] ?> .upfront-fundraising-content .wdf_button,
+#page .<?php echo $properties['id'] ?> .upfront-fundraising-content .wdf_send_donation {
+	<?php if (!empty($properties['button_color'])) { ?>color: <?php echo $properties['button_color'] ?>;<?php } ?>
+}
+#page .<?php echo $properties['id'] ?> .upfront-fundraising-content .wdf_button:hover,
+#page .<?php echo $properties['id'] ?> .upfront-fundraising-content .wdf_send_donation:hover {
+	<?php if (!empty($properties['button_color'])) { ?>color: <?php echo $properties['button_color'] ?>;<?php } ?>
+}
+<?php if (!empty($properties['preset_style'])) { ?><?php echo $properties['preset_style'] ?><?php } ?>

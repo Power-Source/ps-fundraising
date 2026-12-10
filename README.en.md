@@ -2,10 +2,10 @@
 
 [Deutsch](README.md) | **English**
 
-[![Version](https://img.shields.io/badge/Version-1.0.3-2271b1?style=flat-square)](readme.txt)
+[![Version](https://img.shields.io/badge/Version-1.0.4-2271b1?style=flat-square)](readme.txt)
 ![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4?style=flat-square&logo=php&logoColor=white)
 ![WordPress](https://img.shields.io/badge/WordPress-bis%207.2.4-21759b?style=flat-square&logo=wordpress&logoColor=white)
-![ClassicPress](https://img.shields.io/badge/ClassicPress-2.7.4-03768e?style=flat-square)
+![ClassicPress](https://img.shields.io/badge/ClassicPress-2.8.0-03768e?style=flat-square)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--2.0--or--later-2ea44f?style=flat-square)](https://www.gnu.org/licenses/gpl-2.0.html)
 
 ### Your fundraiser. Your website. Your community.
@@ -60,7 +60,26 @@ All campaigns use the same modern, responsive layout. Under **Fundraising → Se
 
 The previous color styles are no longer offered as separate campaign layouts. The global CSS field remains available for your own adjustments.
 
+## Place with Upfront
+
+When Upfront is active, **Fundraiser** is available in the **Plugins** tab. Drag
+the element into your layout and select a published campaign without password
+protection. Show or hide the title, description, supporter count, and amount
+raised in the editor sidebar; the statistics can also inherit the global plugin
+settings. The preview has no payment controls. Under **Appearance**, choose
+**Default**, **Light**, **Dark**, or your own preset, then edit its colors,
+typography, borders, corners, and CSS. Dedicated selectors cover the title,
+description, statistics, and button. Content and payments remain managed by
+PS Fundraising. Existing shortcodes are not replaced
+automatically.
+
 ## Shortcodes
+
+The Fundraising button in the classic editor opens an iframe-free dialog.
+WordPress installations with the block editor also offer four Fundraising
+blocks for posts, pages, and block widget areas. ClassicPress does not register
+the Gutenberg blocks or load their editor scripts. Existing shortcodes and
+classic widgets remain available.
 
 Display a campaign by its ID:
 

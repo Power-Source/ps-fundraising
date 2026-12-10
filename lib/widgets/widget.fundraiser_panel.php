@@ -13,9 +13,9 @@ class WDF_Fundraiser_Panel extends WP_Widget {
 	function __construct() {
 		// Instantiate the parent object
 		$settings = get_option('wdf_settings');
-		$title = sprintf(__('%s Panel','wdf'),esc_attr($settings['funder_labels']['singular_name']));
+		$title = sprintf(__('%s im Überblick','wdf'),esc_attr($settings['funder_labels']['singular_name']));
 		parent::__construct( 'wdf_fundraiser_panel', $title, array(
-			'description' =>  sprintf(__('Wenn es sich bei der aktuellen Seite um eine einzelne %1$s Seite handelt, werden in diesem Bereich Informationen angezeigt und Aktionen für %1$s aufgerufen. Du kannst es auch verwenden, um Informationen für bestimmte %1$s anzuzeigen','wdf'),esc_attr($settings['funder_labels']['singular_name']))
+			'description' => __('Zeigt Kampagneninformationen und den Spendenbutton auf einer Kampagnendetailseite. Alternativ kannst du eine feste Kampagne auswählen.','wdf')
 		) );
 
 	}
@@ -41,7 +41,8 @@ class WDF_Fundraiser_Panel extends WP_Widget {
 				$content .= $args['before_title'] . apply_filters('fundraiser_panel_funder_widget_title', get_the_title($instance['funder']), $instance['funder']) . $args['after_title'];
 
 			$content .= $this->show_thumb($instance);
-			$content .= '<p class="wdf_widget_description">' . $instance['description'] . '</p>';
+			if(!empty($instance['description']))
+				$content .= '<p class="wdf_widget_description">' . esc_html($instance['description']) . '</p>';
 
 			$content .= wdf_fundraiser_panel( false, $instance['funder'], 'widget', $instance );
 			$content .= $args['after_widget'];
@@ -65,7 +66,7 @@ class WDF_Fundraiser_Panel extends WP_Widget {
 				$content .= $this->show_thumb($instance);
 
 				if(isset($instance['description']) && !empty($instance['description']))
-					$content .= '<p class="wdf_widget_description">' . $instance['description'] . '</p>';
+					$content .= '<p class="wdf_widget_description">' . esc_html($instance['description']) . '</p>';
 
 				$content .= wdf_fundraiser_panel( false, get_the_ID(), 'widget', $instance );
 				$content .= $args['after_widget'];
@@ -108,7 +109,7 @@ class WDF_Fundraiser_Panel extends WP_Widget {
 
 		$instance = $old_instance;
 		$instance['title'] = esc_attr($new_instance['title']);
-		$instance['show_thumb'] = esc_attr($new_instance['show_thumb']);
+		$instance['show_thumb'] = isset($new_instance['show_thumb']) ? '1' : '0';
 		if(isset($new_instance['thumb_width']) && !empty($new_instance['thumb_width']))
 			$instance['thumb_width'] = absint($new_instance['thumb_width']);
 		else
@@ -128,9 +129,9 @@ class WDF_Fundraiser_Panel extends WP_Widget {
 
 	function form( $instance ) {
 		global $wdf;
-		$settings = get_option('wdf_settings');
 
 		$instance_defaults = array(
+			'title' => '',
 			'description' => '',
 			'show_thumb' => '0',
 			'thumb_width' => '',
@@ -145,35 +146,39 @@ class WDF_Fundraiser_Panel extends WP_Widget {
 		?>
 
 		<p>
-			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e('Titel','wdf') ?></label><br />
-			<input id="<?php echo $this->get_field_id( 'title' ); ?>" type="text" name="<?php echo $this->get_field_name('title'); ?>" class="widefat" value="<?php echo (isset($instance['title']) ? $instance['title'] : __('Empfohlene Spendenaktionen','wdf')); ?>" />
+			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e('Überschrift (optional)','wdf') ?></label><br />
+			<input id="<?php echo $this->get_field_id( 'title' ); ?>" type="text" name="<?php echo $this->get_field_name('title'); ?>" class="widefat" value="<?php echo esc_attr($instance['title']); ?>" />
+			<span class="description"><?php _e('Auf einer Kampagnenseite wird dieser Text als Überschrift verwendet. Bei einer festen Kampagne genügt ein beliebiger Text, um deren Titel einzublenden.','wdf'); ?></span>
 		</p>
 		<p>
-			<label for="<?php echo $this->get_field_id( 'description' ); ?>"><?php _e('Zusätzliche Beschreibung','wdf') ?></label><br />
+			<label for="<?php echo $this->get_field_id( 'description' ); ?>"><?php _e('Zusätzlicher Text (optional)','wdf') ?></label><br />
 			<textarea id="<?php echo $this->get_field_id( 'description' ); ?>" class="widefat" name="<?php echo $this->get_field_name('description'); ?>"><?php echo esc_textarea($instance['description']) ?></textarea>
+			<span class="description"><?php _e('Wird oberhalb der Kampagneninformationen angezeigt.','wdf'); ?></span>
 		</p>
 
 		<p>
 			<label for="<?php echo $this->get_field_id( 'show_thumb' ); ?>">
 				<input id="<?php echo $this->get_field_id( 'show_thumb' ); ?>" type="checkbox" value="1" name="<?php echo $this->get_field_name('show_thumb'); ?>" <?php checked((int)$instance['show_thumb'],1); ?> />
-				<?php _e('Empfohlenes Bild einschließen'); ?>
+				<?php _e('Beitragsbild der Spendenaktion anzeigen','wdf'); ?>
 			</label>
 		</p>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'thumb_width' ); ?>">
-				<?php _e('Maximale Bildbreite','wdf'); ?> : 
-				<input id="<?php echo $this->get_field_id( 'thumb_width' ); ?>" type="text" class="small-text" value="<?php echo $instance['thumb_width']; ?>" name="<?php echo $this->get_field_name('thumb_width'); ?>"/>
+				<?php _e('Bildbreite in Pixeln','wdf'); ?>:
+				<input id="<?php echo $this->get_field_id( 'thumb_width' ); ?>" type="number" min="1" class="small-text" value="<?php echo esc_attr($instance['thumb_width']); ?>" name="<?php echo $this->get_field_name('thumb_width'); ?>"/>
 			</label>
+			<span class="description"><?php _e('Leer lassen, um die Theme-Standardgröße zu verwenden.','wdf'); ?></span>
 		</p>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'thumb_height' ); ?>">
-				<?php _e('Maximale Bildhöhe','wdf'); ?> : 
-				<input id="<?php echo $this->get_field_id( 'thumb_height' ); ?>" type="text" class="small-text" value="<?php echo $instance['thumb_height']; ?>" name="<?php echo $this->get_field_name('thumb_height'); ?>"/>
+				<?php _e('Bildhöhe in Pixeln','wdf'); ?>:
+				<input id="<?php echo $this->get_field_id( 'thumb_height' ); ?>" type="number" min="1" class="small-text" value="<?php echo esc_attr($instance['thumb_height']); ?>" name="<?php echo $this->get_field_name('thumb_height'); ?>"/>
 			</label>
+			<span class="description"><?php _e('Leer lassen, um die Theme-Standardgröße zu verwenden.','wdf'); ?></span>
 		</p>
 
 		<p>
-			<label for="<?php echo $this->get_field_id( 'style' ); ?>"><?php _e('Wähle einen Anzeigestil','wdf'); ?></label>
+			<label for="<?php echo $this->get_field_id( 'style' ); ?>"><?php _e('Darstellung','wdf'); ?></label>
 			<select id="<?php echo $this->get_field_id( 'style' ); ?>" name="<?php echo $this->get_field_name('style'); ?>">
 				<?php
 				$styles = method_exists($wdf, 'get_styles') ? $wdf->get_styles() : [];
@@ -184,14 +189,16 @@ class WDF_Fundraiser_Panel extends WP_Widget {
 					<?php endforeach; ?>
 				<?php endif; ?>
 			</select>
+			<span class="description"><?php _e('Legt Farben und Gestaltung des Kampagnenbereichs fest.','wdf'); ?></span>
 		</p>
 
 		<p>
-			<label for="<?php echo $this->get_field_id( 'single_fundraiser' ); ?>"><?php printf(__('Zeige bestimmte %s an','wdf'),esc_attr($settings['funder_labels']['singular_name'])); ?></label>
+			<label for="<?php echo $this->get_field_id( 'single_fundraiser' ); ?>"><?php _e('Welche Spendenaktion anzeigen?','wdf'); ?></label>
 			<select id="<?php echo $this->get_field_id( 'single_fundraiser' ); ?>" class="wdf_toggle" rel="wdf_panel_single" name="<?php echo $this->get_field_name('single_fundraiser'); ?>">
-				<option value="0" <?php echo selected($instance['single_fundraiser'],'0'); ?>><?php _e('Nein','wdf'); ?></option>
-				<option value="1" <?php echo selected($instance['single_fundraiser'],'1'); ?>><?php _e('Ja','wdf'); ?></option>
+				<option value="0" <?php echo selected($instance['single_fundraiser'],'0'); ?>><?php _e('Aktuelle Spendenaktion der geöffneten Seite','wdf'); ?></option>
+				<option value="1" <?php echo selected($instance['single_fundraiser'],'1'); ?>><?php _e('Eine feste Spendenaktion auswählen','wdf'); ?></option>
 			</select>
+			<span class="description"><?php _e('Die aktuelle Spendenaktion funktioniert nur auf ihrer Detailseite. Eine feste Auswahl wird auch auf anderen Seiten angezeigt.','wdf'); ?></span>
 		</p>
 		<div rel="wdf_panel_single" <?php echo ((int)$instance['single_fundraiser'] != 1 ? 'style="display: none;"' : ''); ?>>
 
@@ -199,10 +206,11 @@ class WDF_Fundraiser_Panel extends WP_Widget {
 				$query = array( 'numberposts' => -1, 'post_type' => 'funder', 'post_status' => 'publish');
 				if($query = get_posts($query) ) : ?>
 					<p>
+					<strong><?php _e('Spendenaktion auswählen','wdf'); ?></strong><br />
 					<?php foreach($query as $funder_key => $funder) : ?>
 						<label for="<?php echo $this->get_field_id( 'funder_'.$funder_key ); ?>">
 							<input id="<?php echo $this->get_field_id( 'funder_'.$funder_key ); ?>" <?php echo checked($instance['funder'],$funder->ID); ?> type="radio" name="<?php echo $this->get_field_name('funder'); ?>" value="<?php echo $funder->ID; ?>" />
-							<?php echo $funder->post_title; ?>
+							<?php echo esc_html($funder->post_title); ?>
 						</label><br />
 					<?php endforeach; ?>
 					</p>

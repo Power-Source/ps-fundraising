@@ -36,7 +36,7 @@ function setup(type, fields, visual = false) {
 				fields.forEach(([name, value]) => callback(value, name));
 			}
 		},
-		wdfMedia: { insertError: 'Editor unavailable' },
+		wdfMedia: { insertError: 'Editor unavailable', invalidCharacters: 'Invalid characters' },
 		window: {
 			wpActiveEditor: 'content',
 			tinymce: {
@@ -57,7 +57,7 @@ function setup(type, fields, visual = false) {
 	};
 	vm.createContext(context);
 	vm.runInContext(source, context);
-	return { context, inserted, errors, isClosed: () => closed };
+	return { context, form, inserted, errors, isClosed: () => closed };
 }
 
 test('all four shortcode types retain their attribute filtering in both editor modes', () => {
@@ -70,11 +70,80 @@ test('all four shortcode types retain their attribute filtering in both editor m
 	for (const visual of [false, true]) {
 		for (const [type, fields, expected] of cases) {
 			const state = setup(type, fields, visual);
-			state.context.wdf_inject_shortcode();
+			state.context.wdf_inject_shortcode(state.form);
 			assert.deepEqual(state.inserted, [expected]);
 			assert.equal(state.isClosed(), true);
 		}
 	}
+});
+
+test('invalid shortcode characters are rejected without closing the dialog', () => {
+	for (const value of ['Bad "title"', 'Bad [title]', 'Bad\ntitle', 'Bad\\title']) {
+		const state = setup('donate_button', [['title', value]]);
+		state.context.wdf_inject_shortcode(state.form);
+		assert.deepEqual(state.inserted, []);
+		assert.deepEqual(state.errors, ['Invalid characters']);
+		assert.equal(state.isClosed(), false);
+	}
+});
+
+test('all popup tabs display their own form even when a campaign field is named id', () => {
+	class Node {
+		constructor(tag) {
+			this.tag = tag;
+			this.children = [];
+			this.listeners = {};
+			this.attributes = {};
+			this.dataset = {};
+		}
+		set id(value) { this.attributes.id = value; }
+		get id() {
+			return this.tag === 'form' && this.children.some(child => child.children.some(input => input.name === 'id'))
+				? { name: 'id' } : this.attributes.id;
+		}
+		setAttribute(name, value) { this.attributes[name] = value; }
+		getAttribute(name) { return this.attributes[name]; }
+		append(...children) { this.children.push(...children); }
+		appendChild(child) { this.children.push(child); }
+		prepend(child) { this.children.unshift(child); }
+		addEventListener(name, callback) { this.listeners[name] = callback; }
+		showModal() { this.open = true; }
+		querySelectorAll(selector) {
+			const children = this.children.flatMap(child => [child, ...child.querySelectorAll(selector)]);
+			return children.filter(child => selector === child.tag);
+		}
+		querySelector(selector) {
+			if (selector === '[name="button_type"]') return null;
+			return this.querySelectorAll(selector)[0] || null;
+		}
+	}
+	let ready, dialog;
+	const trigger = new Node('button');
+	trigger.title = 'Shortcodes';
+	const definitions = {};
+	for (const type of ['donate_button', 'fundraising', 'pledges', 'progress_bar']) {
+		definitions[type] = { title: type, fields: [{ name: 'id', label: 'Campaign', type: 'text', default: '' }] };
+	}
+	const context = {
+		document: {
+			getElementById: id => id === 'add_wdf' ? trigger : dialog,
+			addEventListener: (name, callback) => { ready = callback; },
+			createElement: tag => new Node(tag),
+			body: { appendChild(node) { dialog = node; } }
+		},
+		wdfMedia: { definitions, insert: 'Insert', close: 'Close' }
+	};
+	vm.runInNewContext(source, context);
+	ready();
+	trigger.listeners.click();
+	const tabs = dialog.children[1].children;
+	const forms = dialog.children[2].children;
+	assert.equal(dialog.open, true);
+	assert.equal(dialog.querySelectorAll('iframe').length, 0);
+	tabs.forEach((tab, index) => {
+		tab.listeners.click();
+		assert.deepEqual(forms.map(form => form.hidden), forms.map((_, i) => i !== index));
+	});
 });
 
 test('a missing editor reports an error and keeps the dialog open', () => {
